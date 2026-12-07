@@ -1054,7 +1054,7 @@ setInterval(flush,20000);document.addEventListener("visibilitychange",()=>{if(do
 const esc2=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtMs=ms=>{const s=Math.round(ms/1000);if(s<60)return s+"초";const m=Math.floor(s/60);return m<60?`${m}분 ${s%60}초`:`${Math.floor(m/60)}시간 ${m%60}분`};
 const title=k=>{const [ik,no]=k.split("_");const D=(window.__ISSUE||{})[ik];const it=D&&D.items.find(x=>x.no===no);return it?{t:it.t,iss:`No.${pad2(D.no)}`,co:it.co}:{t:k,iss:"",co:""}};
-let rows=[],showOwner=true,ownerId=null,issF="all";
+let rows=[],showOwner=false,ownerId=null,issF="all";
 const bars=(arr,lab)=>{const mx=Math.max(1,...arr.map(a=>a[1]));return `<div class="st-bars">${arr.map(([k,v])=>`<div class="st-b"><i style="height:${Math.max(2,v/mx*100)}%" title="${esc2(k)}: ${v}"></i><b>${v||""}</b><span>${esc2(lab(k))}</span></div>`).join("")}</div>`};
 function renderStats(){const box=document.getElementById("stBody");if(!box)return;const list=rows.filter(r=>showOwner||r.id!==ownerId);
  const now=new Date();const days=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push(dkey(d))}
@@ -1078,7 +1078,7 @@ function renderStats(){const box=document.getElementById("stBody");if(!box)retur
  <p class="st-note">사람별 기록은 이름 없이 고유 ID로 저장되고, 이 화면은 소유자에게만 보여요. 체류 시간은 화면이 보이고 최근 1분 안에 움직임이 있을 때만 셉니다. 호별 조회·체류는 이 기능을 넣은 뒤부터 쌓여요.</p>`;
  box.querySelectorAll(".st-tabs button").forEach(b=>b.onclick=()=>{issF=b.dataset.f;renderStats()})}
 function openStats(){let o=document.getElementById("stOv");if(!o){o=document.createElement("div");o.id="stOv";o.className="st-ov";o.setAttribute("role","dialog");o.setAttribute("aria-label","이용 통계");
- o.innerHTML=`<div class="st-pan"><div class="st-top"><h3>이용 통계</h3><label class="st-tg"><input type="checkbox" id="stOwn" checked> 내 방문 포함</label><button type="button" class="st-x" aria-label="닫기">✕</button></div><div id="stBody"></div></div>`;document.body.appendChild(o);
+ o.innerHTML=`<div class="st-pan"><div class="st-top"><h3>이용 통계</h3><label class="st-tg"><input type="checkbox" id="stOwn"> 내 방문 포함</label><button type="button" class="st-x" aria-label="닫기">✕</button></div><div id="stBody"></div></div>`;document.body.appendChild(o);
  o.querySelector(".st-x").onclick=()=>{o.hidden=true;document.body.classList.remove("lock2")};o.addEventListener("click",e=>{if(e.target===o){o.hidden=true;document.body.classList.remove("lock2")}});o.querySelector("#stOwn").onchange=e=>{showOwner=e.target.checked;renderStats()}}
  o.hidden=false;document.body.classList.add("lock2");renderStats()}
 (async()=>{try{if(!window.claude||!claude.use)return;const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;db=d;uid=await u.id();if(!uid)return;
