@@ -891,7 +891,7 @@ const glText=(t,used)=>{const c=[];for(const [term,e,also] of GLOSS){if(used.has
 const glHtml=(html,used=new Set())=>{let skip=0;return html.split(/(<[^>]+>)/).map(p=>{if(p.startsWith("<")){if(/^<(figcaption|cite|small|span class="gl")/.test(p))skip++;else if(skip&&/^<\/(figcaption|cite|small|span)>/.test(p))skip--;return p}return skip?p:glText(p,used)}).join("")};
  const ins=`<section class="bins" aria-labelledby="binsT"><p class="bins-k" id="binsT">UX INSIGHT</p><p class="bins-core">${esc(a.ins?a.ins.core:a.tldr)}</p>${a.ins&&a.ins.medit?`<p class="bins-m">${esc(a.ins.medit)}</p>`:""}</section>`;
  h=`<div class="sbar"><i class="grip"></i>${xbtn}<span class="phint">놓으면 닫혀요</span></div><article class="blog simple tpl-${T}">
- <header class="bhd${a.img&&(T==="compete"||T==="pattern")?" withimg":""}"><div class="bktop"><p class="bkick"><span class="btpl">${TL}</span>No. ${a.no} · ${esc(a.date)} ${esc(a.dl)}</p><button type="button" class="lkbtn" data-lk="${key(sel)}_${a.no}" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><b>0</b></button></div>
+ <header class="bhd${a.img&&(T==="compete"||T==="pattern")?" withimg":""}"><div class="bktop"><p class="bkick"><span class="btpl">${TL}</span>${esc(a.date)} ${esc(a.dl)}</p><button type="button" class="lkbtn" data-lk="${key(sel)}_${a.no}" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><b>0</b></button></div>
  <h3 id="shT">${esc(a.t)}</h3><p class="by">${esc(a.co)} · ${esc(a.topic)}</p></header>
  ${glHtml(main.join("\n")+ins)}
  <div class="srcs"><h4>원문과 자료</h4>${a.links.map(([t,n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><span class="ty">${esc(t)}</span><b>${esc(n)}</b><i>↗</i></a>`).join("")}${T==="adjacent"?"":`<p class="note">${esc(a.note)}</p>`}</div></article>`}
@@ -993,7 +993,75 @@ function goKey(k){const[a,c,d]=k.split("-").map(Number);sel=new Date(a,c-1,d);re
 addEventListener("keydown",e=>{if(!$("scrim").hidden||e.target.closest&&e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft"&&!$("wkPrev").disabled)$("wkPrev").click();if(e.key==="ArrowRight"&&!$("wkNext").disabled)$("wkNext").click()});
 document.addEventListener("click",e=>{const d=$("dd");if(d&&!d.hidden&&!e.target.closest("#dd"))toggle(false)});
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("scrim").hidden)close();else if($("dd")&&!$("dd").hidden)toggle(false)});
-renderBoard(true);
+/* ===== 데일리 보드 시안 (사본 전용) ===== */
+/* 카드가 보드에 들어온 날 = added(없으면 그 호의 발행일). 가장 최근에 들어온 묶음에 NEW */
+const LIVE_N=10;
+const pd=s=>{const m=String(s).match(/(\d{4})\.\s*(\d{1,2})(?:\.\s*(\d{1,2}))?/);return m?`${m[1]}-${pad(+m[2])}-${pad(+(m[3]||1))}`:"2026-01-01"};
+const CARDS=Object.keys(ISSUE_DATA).sort().flatMap(ik=>ISSUE_DATA[ik].items.map(a=>({...a,ik,uid:`${ik}_${a.no}`,added:a.added||ik,src:pd(a.date)})))
+ .sort((x,y)=>y.added.localeCompare(x.added)||y.src.localeCompare(x.src)||x.no.localeCompare(y.no));
+const TODAY=CARDS.length?CARDS[0].added:"";const LATEST=Object.keys(ISSUE_DATA).sort().pop();
+const LIVE=CARDS.slice(0,LIVE_N),ARCH=CARDS.slice(LIVE_N);
+const isNew=c=>c.added===TODAY;
+const md=k=>{const[,m,d]=k.split("-").map(Number);return `${m}.${d}`};
+const GRP=g=>g==="경쟁사"?"comp":g==="UX 트렌드"?"ux":g==="AI 트렌드"?"ai":"etc";
+const heart=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
+const cardU=(c,arch)=>`<button class="card" data-u="${c.uid}" aria-label="${isNew(c)&&!arch?"새 카드, ":""}${esc(c.t)} 자세히 보기">
+ <div class="mtx">${isNew(c)&&!arch?`<span class="newb">NEW</span>`:""}<span>${esc(c.grp)}</span><span>${md(c.src)} ${esc(c.dl)}</span></div>
+ <h2>${esc(c.t)}</h2>${c.img?`<div class="ph"><img src="${IMG[c.img]}" alt="" draggable="false"></div>`:""}
+ <p class="lede">${esc(c.lede)}</p><div class="co"><span>${esc(c.co)} · ${esc(c.topic)}</span><span class="lk" data-lk="${c.uid}" aria-label="좋아요">${heart}<b>0</b></span></div></button>`;
+const moreCard=`<button class="card morec" id="moreC" aria-label="아카이브에서 지난 카드 ${ARCH.length}장 보기"><p class="morek">ARCHIVE</p><h2>지난 카드 ${ARCH.length}장 더 보기</h2><p class="lede">보드에서 밀려난 카드는 지우지 않고 아카이브에 모아 둡니다. 분야와 기간으로 다시 찾을 수 있어요.</p><span class="morego">아카이브 열기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
+let VIEW="live",FIL="all",ARV="period";
+function openU(uid,el){const c=CARDS.find(x=>x.uid===uid);if(!c)return;const[a,b,d]=c.ik.split("-").map(Number);sel=new Date(a,b-1,d);ITEMS=ISSUE_DATA[c.ik].items;open(c.no,el);try{history.replaceState(null,"","#c="+uid)}catch(e){}}
+const bindCards=root=>root.querySelectorAll(".card[data-u]").forEach(b=>b.onclick=()=>openU(b.dataset.u,b));
+function anim(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;document.querySelectorAll("#cols .card").forEach((c,i)=>{c.classList.add("pre");c.style.setProperty("--d",Math.min(i,12)*70+"ms");requestAnimationFrame(()=>{c.classList.remove("pre");c.classList.add("rin")});c.addEventListener("animationend",function f(){c.classList.remove("rin");c.removeEventListener("animationend",f)})})}
+function renderLive(first){
+{const[a,b,d]=LATEST.split("-").map(Number);sel=new Date(a,b-1,d)}renderBoard(true);if(!first){$("spot").hidden=true;document.documentElement.classList.remove("spoton")}           /* 기존 머리·요약 카드·고양이·푸터 재사용 */
+ document.querySelectorAll("#cols .card").forEach(c=>c.remove());
+ const cols=[...document.querySelectorAll("#cols .col")],c1=cols[0],rest=cols.slice(1),hint=c1.querySelector(".hint-card"),foot=c1.querySelector(".foot");
+ const list=LIVE.map(c=>cardU(c));
+ hint.insertAdjacentHTML("afterend",list[0]);
+ const tail=list.slice(1).concat(moreCard);tail.forEach((h,i)=>rest[i%rest.length].insertAdjacentHTML("beforeend",h));
+ const nNew=LIVE.filter(isNew).length;
+ {const[a,b,d]=TODAY.split("-").map(Number),dt=new Date(a,b-1,d);$("wkLabel").textContent=`최근 업데이트 · ${a}. ${pad(b)}. ${pad(d)} (${"일월화수목금토"[dt.getDay()]})`}
+ const iss=$("iss");const k=iss.querySelector(".iss-k"),no=iss.querySelector(".iss-no"),sm=iss.querySelector(".iss-sum"),ft=iss.querySelector(".iss-ft"),mix=iss.querySelector(".iss-mix"),cnt=iss.querySelector(".iss-cnt");
+ if(k){const[,b,d]=TODAY.split("-").map(Number);k.textContent=`LATEST · ${b}월 ${d}일`}if(no)no.textContent=`NEW ${nNew}`;
+ if(sm){const L=LIVE.find(isNew);const S=(L&&(L.sum||(ISSUE_DATA[L.ik]||{}).summary))||"";if(S)sm.textContent=S}
+ if(mix)mix.remove();if(cnt)cnt.remove();
+ if(ft)ft.innerHTML=`<span>보드 ${LIVE.length}장 · 새 카드 ${nNew}장 · 아카이브 ${ARCH.length}장</span><span>최신 ${LIVE_N}장 유지 · 지난 카드는 아카이브</span>`;
+ if(!$("spot").hidden)$("spotCard").innerHTML=iss.innerHTML;
+ const hc=c1.querySelector(".hint-card");if(hc)hc.firstChild.textContent="NEW부터 꾹, 집사들아";
+ bindCards(document);$("moreC").onclick=()=>go("archive");anim();paintBar()}
+function renderArchive(){
+ hideSpot();
+ const fit=c=>FIL==="all"||GRP(c.grp)===FIL;
+ const chips=[["all","전체"],["comp","경쟁사"],["ux","UX/UI"],["ai","AI"],["etc","기타(인접 산업·연구)"]].map(([v,l])=>{const n=ARCH.filter(c=>v==="all"||GRP(c.grp)===v).length;return `<button type="button" class="fchip" role="radio" aria-checked="${FIL===v}" data-f="${v}">${l}<i>${n}</i></button>`}).join("");
+ let groups;
+ if(ARV==="period"){const wk=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};const t=new Date(),tw=wk(t),lw=(()=>{const x=new Date(t);x.setDate(x.getDate()-7);return wk(x)})();
+  const lab=c=>{const[a,b,d]=c.added.split("-").map(Number);const w=wk(new Date(a,b-1,d));return w===tw?"이번 주":w===lw?"지난주":`${b}월`};
+  groups=[];ARCH.filter(fit).forEach(c=>{const l=lab(c);let g=groups.find(x=>x.l===l);if(!g)groups.push(g={l,s:"",c:[]});g.c.push(c)})}
+ else{groups=Object.keys(ISSUE_DATA).sort().reverse().map(ik=>{const D=ISSUE_DATA[ik];return{l:`No.${pad(D.no)} · ${D.wk}`,s:D.summary,c:CARDS.filter(c=>c.ik===ik&&fit(c))}}).filter(g=>g.c.length)}
+ const total=groups.reduce((n,g)=>n+g.c.length,0);
+ $("cols").innerHTML=`<section class="arch">
+ <header class="arh"><button type="button" class="arback" id="arBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>최신 보드</button>
+ <h1>아카이브</h1><p class="ars">보드에서 밀려난 카드 ${ARCH.length}장. 좋아요와 공유 링크는 그대로 유지됩니다.</p>
+ <div class="artools"><div class="fchips" role="radiogroup" aria-label="분야">${chips}</div>
+ <div class="seg" role="radiogroup" aria-label="묶는 방식"><button type="button" role="radio" aria-checked="${ARV==="period"}" data-v="period">기간별</button><button type="button" role="radio" aria-checked="${ARV==="issue"}" data-v="issue">주간 호별</button></div></div></header>
+ ${total?groups.map(g=>`<section class="arg"><h2 class="argh">${esc(g.l)}<span>${g.c.length}장</span></h2>${g.s?`<p class="args">${esc(g.s)}</p>`:""}<div class="argrid">${g.c.map(c=>cardU(c,true)).join("")}</div></section>`).join("")
+ :`<div class="emptyw"><b>이 분야의 지난 카드가 없어요</b>다른 분야를 고르거나 필터를 풀어 보세요.<br><button type="button" class="fclear" id="fClear">전체 보기</button></div>`}
+ </section>`;
+ $("arBack").onclick=()=>go("live");
+ document.querySelectorAll(".fchip").forEach(b=>b.onclick=()=>{FIL=b.dataset.f;renderArchive();const t=document.querySelector(`.fchip[data-f="${FIL}"]`);t&&t.focus()});
+ document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{ARV=b.dataset.v;renderArchive();const t=document.querySelector(`.seg button[data-v="${ARV}"]`);t&&t.focus()});
+ const fc=$("fClear");if(fc)fc.onclick=()=>{FIL="all";renderArchive()};
+ bindCards(document);anim();paintBar()}
+function go(v){VIEW=v;v==="live"?renderLive():renderArchive();toTop()}
+function paintBar(){$("dbar").innerHTML=`<div class="seg2" role="tablist" aria-label="보기 전환"><button type="button" role="tab" aria-selected="${VIEW==="live"}" data-v="live">최신<span class="b">${LIVE.filter(isNew).length?`NEW ${LIVE.filter(isNew).length}`:""}</span></button><button type="button" role="tab" aria-selected="${VIEW==="archive"}" data-v="archive">아카이브<span class="n">${ARCH.length}</span></button></div>`;
+ $("dbar").setAttribute("aria-label","보기 전환");$("dbar").querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.v!==VIEW)go(b.dataset.v)})}
+renderLive(true);
+{const m=location.hash.match(/^#c=(.+)$/);if(m){const c=CARDS.find(x=>x.uid===decodeURIComponent(m[1]));if(c){hideSpot();if(!LIVE.includes(c))go("archive");setTimeout(()=>{const el=document.querySelector(`.card[data-u="${c.uid}"]`);openU(c.uid,el)},400)}}}
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight")e.stopImmediatePropagation()},true);
+new MutationObserver(()=>{if($("scrim").hidden){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}).observe($("scrim"),{attributes:true,attributeFilter:["hidden"]});
+
 }
 
 {let it=0;const set=o=>{const w=document.querySelector(".info");if(!w)return;clearTimeout(it);if(o){w.classList.add("on");document.body.classList.add("infoon")}else it=setTimeout(()=>{w.classList.remove("on");document.body.classList.remove("infoon")},80)};
@@ -1035,7 +1103,7 @@ let curIss=null;let db=null,uid=null,doc=null,dirty=false,busy=false,curCard=nul
 const today=()=>{const k=dkey(new Date());doc.days=doc.days||{};return doc.days[k]=doc.days[k]||{s:0,t:0,sc:0,c:{},d:{},ds:{},l:{},ev:{}}};
 const bump=(o,k,n=1)=>{o[k]=(o[k]||0)+n;dirty=true};
 const flush=async()=>{if(!db||!uid||!doc||!dirty||busy)return;busy=true;dirty=false;try{await db.doc("visits/"+uid).set(doc)}catch(e){}busy=false};
-const curKey=c=>{const k=c&&c.dataset&&c.dataset.k;return k?`${(window.__selKey&&window.__selKey())||""}_${k}`:null};
+const curKey=c=>{if(c&&c.dataset&&c.dataset.u)return c.dataset.u;const k=c&&c.dataset&&c.dataset.k;return k?`${(window.__selKey&&window.__selKey())||""}_${k}`:null};
 /* 활동 시간: 화면이 보이고 최근 60초 안에 움직임이 있을 때만 */
 ["pointermove","keydown","wheel","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{const now=Date.now(),dt=now-lastTick;lastTick=now;if(!doc)return;const ik=window.__selKey&&window.__selKey();if(ik&&ik!==curIss&&window.__ISSUE&&window.__ISSUE[ik]){curIss=ik;const t0=today();bump(t0.iv=t0.iv||{},ik)}if(document.hidden||now-lastAct>60000)return;const t=today();t.t+=dt;dirty=true;if(curIss){t.it=t.it||{};t.it[curIss]=(t.it[curIss]||0)+dt}if(curCard){t.d[curCard]=(t.d[curCard]||0)+dt}},1000);
@@ -1100,4 +1168,52 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 @media (max-width:350px){.iss-spot .mcat-note{font-size:17px;right:calc(100% + 34px)}}
 </style>
 
+<style>/* 데일리 보드: 최신 10장 + NEW + 아카이브 */
+.sbanner{position:relative;z-index:30;margin:0;padding:10px 16px;background:var(--ink);color:rgba(255,255,255,.82);font-size:13px;line-height:1.5;text-align:center}
+.sbanner b{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:9px;background:#FFC94D;color:var(--ink);font-size:12px}
+.newb{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:var(--accent);color:#fff!important;font-size:11px;font-weight:700;letter-spacing:.04em}
+.mtx>.newb+*::before{content:none}
+.mtx .newb{margin-right:8px}
+.morec{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;gap:10px}
+.morec:hover{box-shadow:inset 0 0 0 1.5px var(--accent)!important}
+.morek{margin:0;color:var(--assist);font-size:12px;font-weight:700;letter-spacing:.1em}
+.morego{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;font-weight:600}
+.morego svg{width:16px;height:16px}
+.dbar{padding:5px!important}
+.seg2{display:flex;gap:2px}
+.seg2 button{all:unset;box-sizing:border-box;white-space:nowrap;height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.66);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s cubic-bezier(.32,.72,0,1),color .2s}
+.seg2 button:hover{color:#fff}
+.seg2 button[aria-selected=true]{background:#fff;color:var(--ink)}
+.seg2 button:focus-visible{outline:2px solid #8DB4FF;outline-offset:1px}
+.seg2 .b:empty{display:none}
+.seg2 .b{flex:none;white-space:nowrap;height:18px;padding:0 6px;border-radius:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center}
+.seg2 .n{color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
+.arch{grid-column:1/-1}
+.cols:has(.arch){display:block}
+.arh{padding:4px 4px 8px}
+.arback{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 6px;margin-left:-6px;border-radius:999px;color:var(--alt);font-size:14px;font-weight:600}
+.arback svg{width:18px;height:18px}
+.arback:hover{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card)}
+.arback:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.arh h1{margin:10px 0 0;color:var(--ink);font-size:clamp(30px,3.2vw,42px);font-weight:700;letter-spacing:-.025em}
+.ars{margin:8px 0 0;color:var(--alt);font-size:15px}
+.artools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{all:unset;box-sizing:border-box;cursor:pointer;height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font-size:14px;font-weight:600}
+.fchip i{font-style:normal;color:var(--assist);font-weight:500;font-variant-numeric:tabular-nums}
+.fchip[aria-checked=true]{background:var(--ink);box-shadow:none;color:#fff}
+.fchip[aria-checked=true] i{color:rgba(255,255,255,.6)}
+.fchip:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--muted)}
+.seg button{all:unset;cursor:pointer;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;color:var(--alt);font-size:13.5px;font-weight:600}
+.seg button[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(22,24,31,.08)}
+.arg{margin-top:36px}
+.argh{display:flex;align-items:baseline;gap:8px;margin:0 4px 14px;color:var(--ink);font-size:19px;font-weight:700}
+.argh span{color:var(--assist);font-size:13px;font-weight:500}
+.args{margin:-6px 4px 16px;max-width:760px;color:var(--alt);font-size:14px;line-height:1.65}
+.argrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.fclear{all:unset;cursor:pointer;margin-top:14px;height:40px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
+@media(max-width:1100px){.argrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.argrid{grid-template-columns:minmax(0,1fr);gap:16px}.artools{flex-direction:column;align-items:flex-start}.fchips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px;scrollbar-width:none}.fchip{flex:0 0 auto}}
+</style>
 </body></html>
