@@ -1189,7 +1189,10 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 .seg2 .b{flex:none;white-space:nowrap;height:18px;padding:0 6px;border-radius:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center}
 .seg2 .n{color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
 .seg2 .tgv{background:transparent;color:#fff;padding:0 14px 0 18px}
-.seg2 .tgv:hover{background:rgba(255,255,255,.12);color:#fff}
+.seg2 .tgv:hover{background:transparent;color:#fff}
+.dbar:has(.tgv:hover),.dbar:has(.tgv:focus-visible){background:var(--accent)}
+.dbar{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .35s cubic-bezier(.32,.72,0,1),background-color .2s cubic-bezier(.32,.72,0,1)}
+.seg2 .tgv:hover .b{background:#fff;color:var(--accent)}
 .seg2 .tgv svg{width:16px;height:16px;flex:none;opacity:.7}
 .arch{grid-column:1/-1}
 .cols:has(.arch){display:block}
