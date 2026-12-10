@@ -1010,7 +1010,7 @@ const cardU=(c,arch)=>`<button class="card" data-u="${c.uid}" aria-label="${isNe
  <h2>${esc(c.t)}</h2>${c.img?`<div class="ph"><img src="${IMG[c.img]}" alt="" draggable="false"></div>`:""}
  <p class="lede">${esc(c.lede)}</p><div class="co"><span>${esc(c.co)} · ${esc(c.topic)}</span><span class="lk" data-lk="${c.uid}" aria-label="좋아요">${heart}<b>0</b></span></div></button>`;
 const moreCard=`<button class="card morec" id="moreC" aria-label="아카이브에서 지난 카드 ${ARCH.length}장 보기"><p class="morek">ARCHIVE</p><h2>지난 카드 ${ARCH.length}장 더 보기</h2><p class="lede">보드에서 밀려난 카드는 지우지 않고 아카이브에 모아 둡니다. 분야와 기간으로 다시 찾을 수 있어요.</p><span class="morego">아카이브 열기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`;
-let VIEW="live",FIL="all",ARV="period";
+let VIEW="live",FIL="all",ARV="issue";
 function openU(uid,el){const c=CARDS.find(x=>x.uid===uid);if(!c)return;const[a,b,d]=c.ik.split("-").map(Number);sel=new Date(a,b-1,d);ITEMS=ISSUE_DATA[c.ik].items;open(c.no,el);try{history.replaceState(null,"","#c="+uid)}catch(e){}}
 const bindCards=root=>root.querySelectorAll(".card[data-u]").forEach(b=>b.onclick=()=>openU(b.dataset.u,b));
 function anim(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;document.querySelectorAll("#cols .card").forEach((c,i)=>{c.classList.add("pre");c.style.setProperty("--d",Math.min(i,12)*70+"ms");requestAnimationFrame(()=>{c.classList.remove("pre");c.classList.add("rin")});c.addEventListener("animationend",function f(){c.classList.remove("rin");c.removeEventListener("animationend",f)})})}
