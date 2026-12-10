@@ -1214,7 +1214,8 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 .argh{display:flex;align-items:baseline;gap:8px;margin:0 4px 14px;color:var(--ink);font-size:19px;font-weight:700}
 .argh span{color:var(--assist);font-size:13px;font-weight:500}
 .args{margin:-6px 4px 16px;max-width:760px;color:var(--alt);font-size:14px;line-height:1.65}
-.argrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.argrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:stretch}
+.argrid>.card>:last-child{margin-top:auto}
 .fclear{all:unset;cursor:pointer;margin-top:14px;height:40px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
 /* 소개 툴팁이 옆 단 카드에 가려지지 않게: 1단(제목·툴팁이 있는 단)을 다른 단보다 위로 */
 .cols>.col.c1{position:relative;z-index:30}
