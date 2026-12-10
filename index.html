@@ -1055,8 +1055,8 @@ function renderArchive(){
  const fc=$("fClear");if(fc)fc.onclick=()=>{FIL="all";renderArchive()};
  bindCards(document);anim();paintBar()}
 function go(v){VIEW=v;v==="live"?renderLive():renderArchive();toTop()}
-function paintBar(){$("dbar").innerHTML=`<div class="seg2" role="tablist" aria-label="보기 전환"><button type="button" role="tab" aria-selected="${VIEW==="live"}" data-v="live">최신<span class="b">${LIVE.filter(isNew).length?`NEW ${LIVE.filter(isNew).length}`:""}</span></button><button type="button" role="tab" aria-selected="${VIEW==="archive"}" data-v="archive">아카이브<span class="n">${ARCH.length}</span></button></div>`;
- $("dbar").setAttribute("aria-label","보기 전환");$("dbar").querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.v!==VIEW)go(b.dataset.v)})}
+function paintBar(){const toArc=VIEW==="live",nN=LIVE.filter(isNew).length;$("dbar").innerHTML=`<div class="seg2"><button type="button" class="tgv" data-v="${toArc?"archive":"live"}" aria-label="${toArc?`아카이브로 이동, 지난 카드 ${ARCH.length}장`:"최근 소식으로 이동"}">${toArc?`아카이브<span class="n">${ARCH.length}</span>`:`최근 소식<span class="b">${nN?`NEW ${nN}`:""}</span>`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${toArc?"M5 12h14M13 6l6 6-6 6":"M19 12H5M11 6l-6 6 6 6"}"/></svg></button></div>`;
+ $("dbar").setAttribute("aria-label","보기 전환");const tb=$("dbar").querySelector(".tgv");tb.onclick=e=>{e.stopPropagation();go(tb.dataset.v)}}
 renderLive(true);
 {const m=location.hash.match(/^#c=(.+)$/);if(m){const c=CARDS.find(x=>x.uid===decodeURIComponent(m[1]));if(c){hideSpot();if(!LIVE.includes(c))go("archive");setTimeout(()=>{const el=document.querySelector(`.card[data-u="${c.uid}"]`);openU(c.uid,el)},400)}}}
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight")e.stopImmediatePropagation()},true);
@@ -1188,6 +1188,9 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 .seg2 .b:empty{display:none}
 .seg2 .b{flex:none;white-space:nowrap;height:18px;padding:0 6px;border-radius:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center}
 .seg2 .n{color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
+.seg2 .tgv{background:#fff;color:var(--ink);padding:0 14px 0 18px}
+.seg2 .tgv:hover{background:#eef0f4;color:var(--ink)}
+.seg2 .tgv svg{width:16px;height:16px;flex:none;opacity:.55}
 .arch{grid-column:1/-1}
 .cols:has(.arch){display:block}
 .arh{padding:4px 4px 8px}
