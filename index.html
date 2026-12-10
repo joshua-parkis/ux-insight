@@ -448,7 +448,7 @@ body.lock .dbar{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-ev
 @media(max-width:480px){.dbar-l{padding:0 6px 0 16px;font-size:11.5px}.dchip{width:52px}.dchip b{font-size:13px}.dchip.on b{font-size:14px}}
 
 /* 발행 호 이동 바: < No.03 (11월 30일 발행) > */
-.dbar{height:auto!important;max-width:calc(100vw - 32px);gap:2px;padding:5px;border-radius:999px;background:rgb(43,47,60);box-shadow:0 2px 6px rgba(22,24,31,.12),0 14px 32px -10px rgba(22,24,31,.4)}
+.dbar{height:auto!important;max-width:calc(100vw - 32px);gap:2px;padding:5px;border-radius:999px;background:#424656;box-shadow:0 2px 6px rgba(22,24,31,.12),0 14px 32px -10px rgba(22,24,31,.4)}
 .dlab{display:inline-flex;align-items:baseline;gap:6px;padding:0 10px;color:rgba(255,255,255,.62);font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dlab b{color:#fff;font-size:14px;font-weight:700;letter-spacing:-.01em}
 .dnv{all:unset;box-sizing:border-box;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;transition:background .2s cubic-bezier(.32,.72,0,1),color .2s}
@@ -1174,7 +1174,7 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 .newb{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:var(--accent);color:#fff!important;font-size:11px;font-weight:700;letter-spacing:.04em}
 .mtx>.newb+*::before{content:none}
 .mtx .newb{margin-right:8px}
-.morec{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;gap:10px}
+.morec{background:rgba(255,255,255,.2)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;gap:10px}
 .morec:hover{box-shadow:inset 0 0 0 1.5px var(--accent)!important}
 .morek{margin:0;color:var(--assist);font-size:12px;font-weight:700;letter-spacing:.1em}
 .morego{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;font-weight:600}
@@ -1188,9 +1188,9 @@ function openStats(){let o=document.getElementById("stOv");if(!o){o=document.cre
 .seg2 .b:empty{display:none}
 .seg2 .b{flex:none;white-space:nowrap;height:18px;padding:0 6px;border-radius:5px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center}
 .seg2 .n{color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
-.seg2 .tgv{background:#fff;color:var(--ink);padding:0 14px 0 18px}
-.seg2 .tgv:hover{background:#eef0f4;color:var(--ink)}
-.seg2 .tgv svg{width:16px;height:16px;flex:none;opacity:.55}
+.seg2 .tgv{background:transparent;color:#fff;padding:0 14px 0 18px}
+.seg2 .tgv:hover{background:rgba(255,255,255,.12);color:#fff}
+.seg2 .tgv svg{width:16px;height:16px;flex:none;opacity:.7}
 .arch{grid-column:1/-1}
 .cols:has(.arch){display:block}
 .arh{padding:4px 4px 8px}
